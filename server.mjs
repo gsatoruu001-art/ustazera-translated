@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { generateDemo } from './demo.mjs';
 
 const port = Number(process.env.PORT || 3000);
 const allowedOrigin = process.env.ALLOWED_ORIGIN || 'https://ustazera-43tf.onrender.com';
@@ -79,10 +80,11 @@ http.createServer(async (req, res) => {
     body += chunk;
     if (body.length > 30000) return send(res, 413, { error: 'Request too large' }, origin);
   }
-  let prompt;
-  try { prompt = JSON.parse(body).prompt; } catch { return send(res, 400, { error: 'Invalid JSON' }, origin); }
+  let payload;
+  try { payload = JSON.parse(body); } catch { return send(res, 400, { error: 'Invalid JSON' }, origin); }
+  const { prompt } = payload;
   if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 25000) return send(res, 400, { error: 'Invalid prompt' }, origin);
-  if (!apiUrl || !apiKey || !model) return send(res, 200, { text: demoAnswer(prompt), demo: true }, origin);
+  if (!apiUrl || !apiKey || !model) return send(res, 200, { text: generateDemo(payload), demo: true }, origin);
   try {
     const upstream = await fetch(apiUrl, {
       method: 'POST',
