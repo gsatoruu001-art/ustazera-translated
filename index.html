@@ -14,7 +14,7 @@ html{-webkit-text-size-adjust:100%}body{font-size:14px;overflow-x:hidden}.layout
 .chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;color:var(--navy2)}
 .chatfoot{display:flex;gap:8px;padding:10px 12px 4px}.chatnote{padding:0 14px 10px;color:var(--muted);font-size:11px}
 </style></head><body>
-<div id="login" class="login"><div class="loginbox"><div class="loginbrand"><div class="logo">✦</div><h1>UstazERA</h1><div class="muted">Мұғалімнің интеллектуалды көмекшісі</div></div><div class="field"><label id="lblUser">Логин</label><input id="username" autocomplete="username" placeholder="Мұғалім логині"></div><div class="field"><label id="lblPass">Құпиясөз</label><input id="password" type="password" autocomplete="current-password" placeholder="Құпиясөз"></div><div id="loginError" class="error"></div><button id="loginBtn" class="btn primary">Жүйеге кіру</button><div class="loginhint">Сынақ нұсқасы · есіміңізді енгізіңіз. Студенттер мен бағалар тек осы құрылғыда сақталады. AI бірінші рет қолданғанда рұқсат сұрайды.</div></div></div>
+<div id="login" class="login"><div class="loginbox"><div class="loginbrand"><div class="logo">✦</div><h1>UstazERA</h1><div class="muted">Мұғалімнің интеллектуалды көмекшісі</div></div><div class="field"><label id="lblUser">Логин</label><input id="username" autocomplete="username" placeholder="Мұғалім логині"></div><div class="field"><label id="lblPass">Құпиясөз</label><input id="password" type="password" autocomplete="current-password" placeholder="Құпиясөз"></div><div id="loginError" class="error"></div><button id="loginBtn" class="btn primary">Жүйеге кіру</button><div class="loginhint">Сынақ нұсқасы · есіміңізді енгізіңіз. Студенттер мен бағалар тек осы құрылғыда сақталады. API қосылғанша AI бөлімдері демонстрациялық үлгі береді.</div></div></div>
 <div id="app" class="layout hidden"><aside class="side"><div class="brand"><div class="logo">✦</div><div><strong>UstazERA</strong><small>Педагогикалық AI платформа</small></div></div><div class="navlabel">НЕГІЗГІ МӘЗІР</div><nav class="nav" id="nav"><button data-page="home" class="active"><span class="ni">⌂</span><span data-i18n="home">Басты бет</span></button><button data-page="package"><span class="ni">▤</span><span data-i18n="package">Бір сабақ — толық пакет</span></button><button data-page="animation"><span class="ni">▧</span><span data-i18n="animation">AI анимация студиясы</span></button><button data-page="students"><span class="ni">♙</span><span data-i18n="students">Студенттер</span></button><button data-page="tasks"><span class="ni">✎</span><span data-i18n="tasks">Тапсырма және тест</span></button><button data-page="assessment"><span class="ni">✓</span><span data-i18n="assessment">Бағалау және аналитика</span></button></nav><div class="sidefoot"><div class="userchip"><div class="avatar">♙</div><div><b id="sideUser">Мұғалім</b><div>Мұғалім кабинеті</div></div></div><button id="logoutBtn" class="btn" style="width:100%;background:#ffffff12;color:white;border-color:#ffffff25">Шығу ↗</button><p>UstazERA · 2026</p></div></aside><section class="main"><header class="top"><div class="crumb">UstazERA <span style="color:#aab8cb"> / </span><b id="crumb">Басты бет</b></div><div class="topright"><span class="muted small" id="statusText">Жүйе дайын</span><select class="lang" id="language"><option value="kk">Қазақша</option><option value="ru">Русский</option></select></div></header><main class="content" id="content"></main></section><button id="chatFab" class="chatfab" aria-label="AI көмекші"><span>✦</span> AI көмекші</button><div id="chatPanel" class="chatpanel hidden"><div class="chathead"><div><b>✦ AI мұғалім боты</b><small>Сабақ, тапсырма, бағалау бойынша кеңес</small></div><div><button id="chatClear" title="Әңгімені тазалау">⟲</button><button id="chatClose" title="Жабу">✕</button></div></div><div class="chatbody" id="chatBody"></div><div class="chips"><button data-chip="Топтағы үлгерімі төмен студенттерге жеке жұмыс жоспарын ұсын.">Жеке жоспар</button><button data-chip="Осы аптаға колледж сабағының белсенді әдістерін ұсын.">Сабақ әдістері</button><button data-chip="Front-end тақырыбына 10 тест сұрағын, жауап кілтімен құрастыр.">Тест құрастыру</button></div><div class="chatfoot"><input id="chatInput" class="chatinput" placeholder="Сұрағыңызды жазыңыз…"><button id="chatSend" class="btn primary">➤</button></div><small class="chatnote">Студенттің аты-жөнін жазбаңыз, тек кодын қолданыңыз.</small></div></div><div id="toast" class="toast hidden"></div>
 <script>
 'use strict';
@@ -26,7 +26,7 @@ const UI_RU = {
   'Мұғалім логині':'Логин преподавателя',
   'Құпиясөз':'Пароль',
   'Жүйеге кіру':'Войти',
-  'Сынақ нұсқасы · есіміңізді енгізіңіз. Студенттер мен бағалар тек осы құрылғыда сақталады. AI бірінші рет қолданғанда рұқсат сұрайды.':'Пробная версия · введите своё имя. Данные студентов и оценки сохраняются только на этом устройстве. При первом использовании AI запросит разрешение.',
+  'Сынақ нұсқасы · есіміңізді енгізіңіз. Студенттер мен бағалар тек осы құрылғыда сақталады. API қосылғанша AI бөлімдері демонстрациялық үлгі береді.':'Пробная версия · введите своё имя. Данные студентов и оценки сохраняются только на этом устройстве. До подключения API разделы AI показывают демонстрационные примеры.',
   'Педагогикалық AI платформа':'Педагогическая AI-платформа',
   'НЕГІЗГІ МӘЗІР':'ГЛАВНОЕ МЕНЮ',
   'Мұғалім':'Преподаватель',
@@ -250,17 +250,17 @@ function tr(k){return T[LANG][k]||T.kk[k]||k}function toast(m){$('toast').textCo
 const STORE_KEY=" pza_ABbXgDTw1UBXqzltDBx6Y70lhzvXTOb8";
 function loadDB(){try{const x=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');DB={students:x.students||[],grades:x.grades||[],packages:x.packages||[],chat:x.chat||[],plans:x.plans||[],animations:x.animations||[],tasks:x.tasks||[]}}catch{DB={students:[],grades:[],packages:[],chat:[],plans:[],animations:[]}}}
 function persist(){clearTimeout(saveTimer);$('statusText').textContent=LANG==='kk'?'Сақталуда…':'Сохранение…';saveTimer=setTimeout(()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify(DB));$('statusText').textContent=LANG==='kk'?'Осы құрылғыда сақталды':'Сохранено на устройстве'}catch(e){$('statusText').textContent=uiMessage('Сақтау қатесі');toast('Браузер жады толған болуы мүмкін.')}} ,250)}
-let _sample=null;
-async function getSample(){if(_sample)return _sample;try{_sample=await (window.claude&&window.claude.use?window.claude.use('sample'):null)}catch(e){_sample=null}return _sample}
 const SYS='Сен — UstazERA, колледж оқытушысына арналған педагогикалық көмекшісің. Қазақстан колледждерінің контекстінде жауап бер. Жауапты таза мәтінмен жаз: markdown белгілерін (#, **, ```) қолданма, тізім үшін «•» немесе нөмір қолдан. Нақты емес дерек, стандарт немесе дәйексөз ойдан шығарма. Студенттің жеке деректерін сұрама.';
 async function askAI(prompt){
- const s=await getSample();
- if(!s)throw new Error(LANG==='ru'?'AI доступен, только если страница открыта через claude.ai в вашем аккаунте.':'AI тек claude.ai арқылы, өз аккаунтыңызбен ашқанда жұмыс істейді.');
- try{const r=await s(SYS+'\n\n'+prompt,{cache:false});const t=(r&&r.text||'').trim();if(!t)throw new Error('empty');return t}
- catch(e){const c=e&&e.code;
-  if(c==='not_granted')throw new Error(LANG==='ru'?'Нужно разрешить использование AI в запросе на странице.':'AI қолдануға рұқсат беру керек (бетте шыққан сұрауды қабылдаңыз).');
-  if(c==='rate_limited')throw new Error(LANG==='ru'?'Слишком много запросов. Подождите минуту.':'Сұрау тым көп. Бір минут күтіңіз.');
-  throw new Error(LANG==='ru'?'Не удалось получить ответ AI. Повторите попытку.':'AI жауап бере алмады. Қайта көріңіз.')}
+ try{
+  const response=await fetch('https://ustazera-api.onrender.com/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:SYS+'\n\nТіл: '+(LANG==='ru'?'орысша':'қазақша')+'.\n\n'+prompt})});
+  const result=await response.json();
+  if(!response.ok||!result.text)throw new Error(result.error||'empty');
+  return result.text;
+ }catch(e){
+  if(e.message==='Hourly request limit reached')throw new Error(LANG==='ru'?'Достигнут лимит запросов за час.':'Бір сағаттық сұрау лимиті аяқталды.');
+  throw new Error(LANG==='ru'?'Сервер AI временно недоступен. Повторите попытку.':'AI сервері уақытша қолжетімсіз. Қайта көріңіз.');
+ }
 }
 
 function renderChat(){const b=$('chatBody');if(!b)return;b.innerHTML=DB.chat.map(m=>`<div class="bubblemsg ${m.role==='user'?'me':'bot'}">${esc(m.text)}</div>`).join('')||'<div class="bubblemsg bot">Сәлеметсіз бе! Мен UstazERA мұғалім көмекшісімін. Сабақ, тапсырма, бағалау немесе студент нәтижесі бойынша сұраңыз.</div>';localizeUI(b);b.scrollTop=b.scrollHeight}
