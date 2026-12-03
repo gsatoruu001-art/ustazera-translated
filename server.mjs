@@ -4,9 +4,13 @@ import { generateDemo } from './demo.mjs';
 const port = Number(process.env.PORT || 3000);
 const allowedOrigin = process.env.ALLOWED_ORIGIN || 'https://ustazera-43tf.onrender.com';
 const apiUrl = process.env.AI_API_URL;
-const apiKey = process.env.AI_API_KEY;
+const provider = (process.env.AI_PROVIDER || 'openai').toLowerCase();
+const apiKey = process.env.ANTHROPIC_API_KEY || process.env.AI_API_KEY;
 const model = process.env.AI_MODEL;
 const usage = new Map();
+const dailyLimit = Math.min(1000, Math.max(1, Number(process.env.DAILY_AI_LIMIT) || 40));
+let dailyUsage = { day: '', count: 0 };
+const configured = Boolean(apiKey && model && (provider === 'anthropic' || apiUrl));
 
 function demoAnswer(prompt) {
   const ru = /Тіл: орысша|на русском/.test(prompt);
@@ -65,7 +69,7 @@ http.createServer(async (req, res) => {
   if (origin && origin !== allowedOrigin) return send(res, 403, { error: 'Origin not allowed' }, origin);
   if (req.method === 'OPTIONS') return send(res, 204, {}, origin);
   if (req.method === 'GET' && req.url === '/health') {
-    return send(res, 200, { status: 'ok', aiConfigured: Boolean(apiUrl && apiKey && model) }, origin);
+    return send(res, 200, { status: 'ok', aiConfigured: configured, provider: configured ? provider : 'demo' }, origin);
   }
   if (req.method !== 'POST' || req.url !== '/api/ai') return send(res, 404, { error: 'Not found' }, origin);
   if (origin !== allowedOrigin) return send(res, 403, { error: 'Origin required' }, origin);
@@ -84,17 +88,24 @@ http.createServer(async (req, res) => {
   try { payload = JSON.parse(body); } catch { return send(res, 400, { error: 'Invalid JSON' }, origin); }
   const { prompt } = payload;
   if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 25000) return send(res, 400, { error: 'Invalid prompt' }, origin);
-  if (!apiUrl || !apiKey || !model) return send(res, 200, { text: generateDemo(payload), demo: true }, origin);
+  if (!configured) return send(res, 200, { text: generateDemo(payload), demo: true }, origin);
+  const day = new Date().toISOString().slice(0, 10);
+  if (dailyUsage.day !== day) dailyUsage = { day, count: 0 };
+  if (dailyUsage.count >= dailyLimit) return send(res, 429, { error: 'Daily AI request limit reached' }, origin);
+  dailyUsage.count++;
   try {
-    const upstream = await fetch(apiUrl, {
+    const anthropic = provider === 'anthropic';
+    const upstream = await fetch(anthropic ? 'https://api.anthropic.com/v1/messages' : apiUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], temperature: 0.5, max_tokens: 3000 }),
+      headers: anthropic
+        ? { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' }
+        : { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: 4096 }),
       signal: AbortSignal.timeout(90000),
     });
     const data = await upstream.json();
     if (!upstream.ok) return send(res, 502, { error: 'AI provider request failed', providerStatus: upstream.status }, origin);
-    const text = data?.choices?.[0]?.message?.content;
+    const text = anthropic ? data?.content?.filter(x => x.type === 'text').map(x => x.text).join('\n') : data?.choices?.[0]?.message?.content;
     if (typeof text !== 'string' || !text.trim()) return send(res, 502, { error: 'AI provider returned no text' }, origin);
     return send(res, 200, { text: text.trim() }, origin);
   } catch {
